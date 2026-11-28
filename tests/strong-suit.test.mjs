@@ -28,6 +28,8 @@
  *  - Shared hub key: every save writes
  *    powerties-games:streak:strong-suit in the hub's shape.
  *  - Share text: the exact published format.
+ *  - Explore button: a proper button at the game's end states only,
+ *    never a link at the top or in the middle (source-pinned).
  *
  * Usage: node tests/strong-suit.test.mjs   (from the app root)
  */
@@ -49,6 +51,7 @@ for (const f of ["prng.ts", "dates.ts", "tiers.ts", "bank.ts", "game.ts", "strea
 
 const driver = `
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { addDays, startOfDayMs } from "./lib/dates";
 import { SCENARIOS, DIALS } from "./lib/bank";
 import { tierForDate } from "./lib/tiers";
@@ -456,6 +459,44 @@ check("share: exact format, tier word included", () => {
   );
   const easy = buildShareText({ dateKey: "2026-11-27", score: 1, streak: 1, tier: "easy" });
   assert.ok(easy.startsWith("Strong Suit · Nov 27 (Easy) — 1 for 3 · Streak: 1"));
+});
+
+// ── Explore button placement (Keith's rule for all hub games) ────────
+// A proper BUTTON at the END of the game, never a link at the top or
+// in the middle. The harness exercises src/lib, so these read the
+// component source and pin the placement there.
+check("explore button: button-styled, end states only, no hub link up top or mid-game", () => {
+  const app = readFileSync(new URL("../../src/App.tsx", import.meta.url), "utf8");
+  assert.ok(app.includes("Explore the other PowerTies apps"), "button label present");
+  assert.ok(/className="ss-btn ss-explore-btn"/.test(app), "label sits on a button-styled element");
+  assert.ok(app.includes('href={HUB_URL}'), "button points at the apps hub");
+  assert.ok(!app.includes("ss-hub-link"), "old inline hub link is gone");
+  assert.ok(!app.includes("ss-hub-invite"), "old hub invite paragraph is gone");
+  // Exactly three render sites, all end states: locked panel,
+  // played panel, results screen.
+  assert.equal(app.split("<ExploreButton />").length - 1, 3, "three end-state render sites");
+  // Header carries no explore affordance.
+  const header = app.slice(app.indexOf("<header"), app.indexOf("</header>"));
+  assert.ok(!header.includes("ExploreButton"), "no explore affordance in the header");
+  // The scenario card (mid-game) carries none either.
+  const card = app.slice(app.indexOf("function ScenarioCard"), app.indexOf("function Results"));
+  assert.ok(!card.includes("ExploreButton"), "no explore affordance during play");
+  // On the results screen the button renders AFTER the course doors.
+  const results = app.slice(app.indexOf("function Results"));
+  assert.ok(results.indexOf("ss-doors") >= 0, "doors section present in results");
+  assert.ok(
+    results.indexOf("<ExploreButton />") > results.indexOf("ss-doors"),
+    "explore button comes after the doors, at the very end of the results screen");
+  // The course doors themselves stay.
+  assert.ok(results.includes("360 Personal Value Review"), "360 door kept");
+  assert.ok(results.includes("Building Good People"), "Building Good People door kept");
+});
+
+check("explore button: stylesheet styles it as a button; old link styles gone", () => {
+  const css = readFileSync(new URL("../../src/game.css", import.meta.url), "utf8");
+  assert.ok(css.includes(".ss-explore-btn"), "explore button style present");
+  assert.ok(!css.includes(".ss-hub-link"), "old hub link style gone");
+  assert.ok(!css.includes(".ss-hub-invite"), "old hub invite style gone");
 });
 
 console.log("\\n" + passed + " passed, " + failures.length + " failed");

@@ -275,13 +275,15 @@ body {
   color: var(--ink);
 }
 
-.ss-banner .ss-hub-invite {
-  margin-top: 8px;
+/* Explore-other-apps button: end states only (Keith's rule). */
+.ss-explore {
+  margin-top: 16px;
 }
 
-.ss-hub-link {
-  color: var(--red);
-  font-weight: 700;
+.ss-explore-btn {
+  display: block;
+  text-align: center;
+  text-decoration: none;
 }
 
 .ss-btn {

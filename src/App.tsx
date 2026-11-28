@@ -165,15 +165,6 @@ export default function App() {
       </p>
     ) : null;
 
-  const hubInvite = (
-    <p className="ss-hub-invite">
-      While you wait, there is a whole page of apps to explore:{" "}
-      <a className="ss-hub-link" href={HUB_URL}>
-        Explore the other PowerTies apps
-      </a>
-    </p>
-  );
-
   const stagesNow = unlockedStages(progress.playsCompleted);
   const showStage3Door =
     stagesNow.includes(3) ||
@@ -210,7 +201,7 @@ export default function App() {
             the countdown ends.
           </p>
           {countdown}
-          {hubInvite}
+          <ExploreButton />
         </section>
       ) : playedToday && progress.today ? (
         <Results
@@ -218,7 +209,6 @@ export default function App() {
           onShare={() => share(progress.today!.score)}
           shareNote={shareNote}
           countdown={countdown}
-          hubInvite={hubInvite}
           showStage3Door={showStage3Door}
         />
       ) : availability === "played" ? (
@@ -229,7 +219,6 @@ export default function App() {
             {displayStreak} · Best: {progress.streak.bestStreak}
           </p>
           {countdown}
-          {hubInvite}
           <div className="ss-banner-actions">
             <button
               type="button"
@@ -240,6 +229,7 @@ export default function App() {
             </button>
           </div>
           {shareNote ? <p className="ss-note">{shareNote}</p> : null}
+          <ExploreButton />
         </section>
       ) : (
         <>
@@ -369,14 +359,12 @@ function Results({
   onShare,
   shareNote,
   countdown,
-  hubInvite,
   showStage3Door,
 }: {
   progress: ProgressState;
   onShare: () => void;
   shareNote: string | null;
   countdown: ReactNode;
-  hubInvite: ReactNode;
   showStage3Door: boolean;
 }) {
   const today = progress.today!;
@@ -397,7 +385,6 @@ function Results({
           {progress.playsCompleted}
         </p>
         {countdown}
-        {hubInvite}
         <div className="ss-banner-actions">
           <button
             type="button"
@@ -483,6 +470,24 @@ function Results({
           </p>
         )}
       </section>
+
+      <ExploreButton />
     </>
+  );
+}
+
+/**
+ * The explore-other-apps affordance (Keith's rule for all the hub
+ * games, Nov 27, 2026): a proper BUTTON, and only at the END of the
+ * game — on the round-results screen after everything else, and on
+ * the end-state panels. Never a link at the top or in the middle.
+ */
+function ExploreButton() {
+  return (
+    <div className="ss-explore">
+      <a className="ss-btn ss-explore-btn" href={HUB_URL}>
+        Explore the other PowerTies apps
+      </a>
+    </div>
   );
 }
