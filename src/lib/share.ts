@@ -6,7 +6,12 @@
 import { shortDate } from "./dates";
 import { tierWord, type Tier } from "./tiers";
 
-export const APP_URL = "https://strong-suit.vercel.app";
+/**
+ * The app's public home. NOTE the "-one": plain strong-suit.vercel.app
+ * belongs to an unrelated third-party app, so Vercel assigned this
+ * project strong-suit-one.vercel.app as its production domain.
+ */
+export const APP_URL = "https://strong-suit-one.vercel.app";
 
 export function buildShareText(args: {
   dateKey: string;

@@ -1,7 +1,7 @@
 # Strong Suit
 
 A free daily scenario game from PowerTies Consulting Group. Live at
-https://strong-suit.vercel.app and on the apps hub at
+https://strong-suit-one.vercel.app and on the apps hub at
 https://powerties-apps.vercel.app/games/strong-suit.
 
 ## The game

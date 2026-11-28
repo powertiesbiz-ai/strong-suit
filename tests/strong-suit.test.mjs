@@ -452,7 +452,7 @@ check("share: exact format, tier word included", () => {
   assert.equal(
     text,
     "Strong Suit · Nov 28 (Hard) — 3 for 3 · Streak: 2\\n" +
-      "Play today's round: https://strong-suit.vercel.app",
+      "Play today's round: https://strong-suit-one.vercel.app",
   );
   const easy = buildShareText({ dateKey: "2026-11-27", score: 1, streak: 1, tier: "easy" });
   assert.ok(easy.startsWith("Strong Suit · Nov 27 (Easy) — 1 for 3 · Streak: 1"));
